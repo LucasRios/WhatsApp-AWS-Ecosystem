@@ -1,0 +1,150 @@
+{
+  "_comment": "Least-privilege IAM policies per Lambda function. Replace <ACCOUNT_ID> and <REGION> before deploying.",
+
+  "LambdaSQSReceiver": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "WriteToInboundQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:SendMessage"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-inbound-queue"
+      },
+      {
+        "Sid": "ReadDeadLetterQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-inbound-dlq"
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/SQSReceiver:*"
+      }
+    ]
+  },
+
+  "LambdaGetMetaCredentials": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadInboundQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-inbound-queue"
+      },
+      {
+        "Sid": "WriteToDeliveryQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:SendMessage"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-delivery-queue"
+      },
+      {
+        "Sid": "ReadMetaCredentials",
+        "Effect": "Allow",
+        "Action": ["secretsmanager:GetSecretValue"],
+        "Resource": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:whatsapp/meta-credentials-*"
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/GetMetaCredentials:*"
+      }
+    ]
+  },
+
+  "LambdaSQSEnvio": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadDeliveryQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-delivery-queue"
+      },
+      {
+        "Sid": "WriteToDownstreamQueues",
+        "Effect": "Allow",
+        "Action": ["sqs:SendMessage"],
+        "Resource": [
+          "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-postapi-queue",
+          "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-persistence-queue"
+        ]
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/SQSEnvio:*"
+      }
+    ]
+  },
+
+  "LambdaSQSEnvioPostAPI": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadPostAPIQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-postapi-queue"
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/SQSEnvioPostAPI:*"
+      }
+    ]
+  },
+
+  "LambdaSQSEnvioSalvaRetorno": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadPersistenceQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-persistence-queue"
+      },
+      {
+        "Sid": "WriteToSQLWriterQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:SendMessage"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-sqlwriter-queue"
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/SQSEnvioSalvaRetorno:*"
+      }
+    ]
+  },
+
+  "LambdaSQLWriter": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadSQLWriterQueue",
+        "Effect": "Allow",
+        "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+        "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:whatsapp-sqlwriter-queue"
+      },
+      {
+        "Sid": "ReadDBCredentials",
+        "Effect": "Allow",
+        "Action": ["secretsmanager:GetSecretValue"],
+        "Resource": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:whatsapp/rds-credentials-*"
+      },
+      {
+        "Sid": "Logging",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/SQLWriter:*"
+      }
+    ]
+  }
+}
