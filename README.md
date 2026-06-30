@@ -125,6 +125,35 @@ Each Lambda under `src/` is a self-contained .NET 8 project with its own depende
 
 ---
 
+## Getting Started
+
+**Prerequisites:** .NET 8 SDK, AWS CLI configured, access to AWS Lambda + SQS + RDS.
+
+Each Lambda under `src/` is a standalone .NET 8 project:
+
+```bash
+# Build and publish a single Lambda
+cd src/LambdaSQSReceiver
+dotnet publish -c Release -r linux-x64 --self-contained false
+
+# Deploy via AWS CLI
+aws lambda update-function-code \
+  --function-name LambdaSQSReceiver \
+  --zip-file fileb://publish.zip
+```
+
+### Required Environment Variables / Secrets
+
+| Variable | Where | Description |
+|---|---|---|
+| `META_VERIFY_TOKEN` | Lambda env | Webhook verification token from Meta |
+| `META_ACCESS_TOKEN` | Secrets Manager | Meta WhatsApp Cloud API access token |
+| `META_PHONE_NUMBER_ID` | Secrets Manager | WhatsApp sender phone number ID |
+| `DB_CONNECTION_STRING` | Secrets Manager | RDS SQL Server connection string |
+| SQS queue URLs | Lambda env | One per stage — configured in `infrastructure/sqs/` |
+
+---
+
 ## Design Decisions
 
 **Why SQS between every stage?**
